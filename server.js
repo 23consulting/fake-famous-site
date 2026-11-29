@@ -166,7 +166,7 @@ if (!redis) console.warn('WARNING: REDIS_URL is not set. Free-stream counts rese
 
 /* ---------------- helpers ---------------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
-const PUBLIC = { '/': 'index.html', '/index.html': 'index.html', '/privacy.html': 'privacy.html', '/terms.html': 'terms.html', '/refunds.html': 'refunds.html', '/login': 'login.html', '/robots.txt': 'robots.txt', '/sitemap.xml': 'sitemap.xml' };
+const PUBLIC = { '/': 'index.html', '/index.html': 'index.html', '/privacy.html': 'privacy.html', '/terms.html': 'terms.html', '/refunds.html': 'refunds.html', '/login': 'login.html', '/robots.txt': 'robots.txt', '/sitemap.xml': 'sitemap.xml', '/google73d9962c9e9e7790.html': 'google73d9962c9e9e7790.html' };
 
 function sendFile(req, res, rel, extraHeaders) {
   const file = path.join(ROOT, rel);

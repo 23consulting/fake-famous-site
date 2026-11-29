@@ -1,0 +1,40 @@
+# robots.txt for https://fakefamous.online
+# Open to every search engine and AI assistant, worldwide.
+#
+# Search engines by region:
+#   Global / West / India / Brazil: Googlebot, Bingbot (also feeds Yahoo, DuckDuckGo, Ecosia)
+#   China:  Baiduspider, Sogou, 360Spider (So.com), YisouSpider (Shenma), Bytespider (Toutiao)
+#   Russia/CIS: YandexBot   Korea: Yeti (Naver)   Czechia: SeznamBot   Global: Applebot
+# AI assistants: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot,
+#   PerplexityBot, Google-Extended
+#
+# /login and /app/ are NOT blocked on purpose: they carry a "noindex" tag,
+# and crawlers must be allowed to fetch them to see it.
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Baiduspider
+User-agent: Sogou web spider
+User-agent: 360Spider
+User-agent: YisouSpider
+User-agent: Bytespider
+User-agent: YandexBot
+User-agent: Yeti
+User-agent: SeznamBot
+User-agent: Applebot
+User-agent: DuckDuckBot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://fakefamous.online/sitemap.xml

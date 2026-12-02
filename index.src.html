@@ -385,6 +385,7 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
 }
 
 /* Sticky start button on phones, shown after the hero and hidden near other calls to action */
+[hidden]{display:none!important}
 .sticky{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to top,#000 55%,rgba(0,0,0,0))}
 .sticky .btn{width:100%}
 @media (max-width:720px){.sticky.on{display:block}}
@@ -401,8 +402,8 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
       <a class="link" href="#features">Features</a>
       <a class="link" href="#pricing">Pricing</a>
       <a class="link" href="#faq">FAQ</a>
-      <a class="link" href="/login">Sign in</a>
-      <a class="btn white small" href="/app/">Try it free</a>
+      <a class="link" href="/login" data-signin>Sign in</a>
+      <a class="btn white small" href="/app/" data-cta="Open app">Try it free</a>
     </nav>
   </div>
 </header>
@@ -415,8 +416,8 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
         <h1 aria-label="35,500 fans just tuned in. None of them are real."><span aria-hidden="true"><span class="odo boot" id="count">35,500</span> fans just tuned&nbsp;in. <span class="alt">None of them are real.</span></span></h1>
         <p class="lede">Fake Famous is a pretend livestream that runs on your own device, with a scripted crowd that cheers, trolls and tips in 12 languages. Prank your friends, film a comedy skit, or rehearse before you go live for real.</p>
         <div class="cta-row" id="heroCta">
-          <a class="btn grad" href="/app/">Try it free</a>
-          <a class="btn line" href="#pricing">See Pro</a>
+          <a class="btn grad" href="/app/" data-cta="Start streaming">Try it free</a>
+          <a class="btn line" href="#pricing" data-pro-hide>See Pro</a>
         </div>
         <p class="fine">Free: 2 streams a day, no card needed. Pro: €3.99 a month or €25.99 a year. Works on iPhone, Android and desktop.</p>
         <p class="assure"><i></i>Simulated stream. Nothing is broadcast and no real viewers are involved. The crowd is made up and the demo clips are AI-generated. Not affiliated with any social media platform.</p>
@@ -503,7 +504,7 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
           <div class="srow"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="#E0202B"><path d="M12 21s-7.500-4.600-9.600-9.300C.9 8.300 2.700 5 6 5c2 0 3.300 1.100 4 2.300C10.700 6.100 12 5 14 5c3.300 0 5.100 3.300 3.600 6.700C19.500 16.400 12 21 12 21z"/></svg></span><div class="t"><b>Day Ones</b><small>Fans wear a pink heart badge and sometimes join your club on screen.</small></div><button class="tog" type="button" role="switch" aria-checked="true" aria-label="Day Ones" data-sw="dayones"></button></div>
           <div class="srow"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFC93C"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span><div class="t"><b>Crowd controls button</b><small>Adds a small bolt button to the live screen. Leave it off when others are watching.</small></div><button class="tog" type="button" role="switch" aria-checked="false" aria-label="Crowd controls button" data-sw="crowd"></button></div>
           <p class="note">Simulated audience. No one can see you.</p>
-          <a class="btn grad" href="/app/">Go Live free</a>
+          <a class="btn grad" href="/app/" data-cta="Start streaming">Go Live free</a>
         </div>
       </section>
       </div>
@@ -583,7 +584,7 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
             <li class="off">Scripted comments and timeline</li>
             <li class="off">Saved presets</li>
           </ul>
-          <a class="btn line" href="/app/">Try it free</a>
+          <a class="btn line" href="/app/" data-cta="Open app">Try it free</a>
           <p class="freenote">The watermark also shows on the live screen.</p>
         </div>
 
@@ -633,7 +634,7 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
     <div class="wrap">
       <h2>Prank, rehearse or film a skit in front of 35,000 fans who don't exist.</h2>
       <div class="cta-row">
-        <a class="btn grad" href="/app/">Try it free</a>
+        <a class="btn grad" href="/app/" data-cta="Start streaming">Try it free</a>
       </div>
     </div>
   </section>
@@ -652,7 +653,7 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
   </div>
 </footer>
 
-<div class="sticky" id="sticky"><a class="btn grad" href="/app/">Try it free</a></div>
+<div class="sticky" id="sticky"><a class="btn grad" href="/app/" data-cta="Start streaming">Try it free</a></div>
 
 <dialog id="demoDlg" aria-labelledby="demoT">
   <h3 id="demoT">Checkout is not available right now</h3>
@@ -1086,6 +1087,11 @@ fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
   .then(r => (r.ok ? r.json() : null))
   .then(d => {
     me = d;
+    if (d) {
+      $$('[data-cta]').forEach(a => { a.textContent = a.dataset.cta; });
+      $$('[data-signin]').forEach(a => { a.hidden = true; });
+      if (d.plan === 'pro') $$('[data-pro-hide]').forEach(a => { a.hidden = true; });
+    }
     if (d && d.plan === 'pro') { $('#proBtn').textContent = 'Open the app'; $('#secure').textContent = 'You already have Pro on ' + d.email + '.'; }
     if (d && d.plan === 'free' && params.get('upgrade')) $('#secure').prepend('Checking out as ' + d.email + '. ');
   })

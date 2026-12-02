@@ -70,7 +70,7 @@ a{color:inherit}
 .nav{flex:none;display:flex;align-items:center;gap:26px;font-weight:600;font-size:15px}
 .nav a{text-decoration:none;color:var(--mute)}
 .nav a:hover{color:var(--text)}
-@media (max-width:760px){.nav .link{display:none}}
+@media (max-width:760px){.nav .link:not([data-signin]){display:none}.nav .link[data-signin]{font-size:15px;white-space:nowrap}}
 
 /* Buttons: white pills like the app, gradient for the main action */
 .btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px/1 var(--body);min-height:52px;padding:0 28px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;transition:transform .15s,filter .15s}
@@ -309,6 +309,8 @@ textarea::placeholder{color:var(--dim)}
 .steps em{font-style:normal;color:var(--text);font-weight:700}
 .fineprint{margin-top:auto;padding-top:20px;font-size:13px;color:var(--dim);line-height:1.5}
 dialog .sum + .sum{margin-top:8px}
+.member{margin:10px 0 0;text-align:center;font-size:14px;color:var(--mute)}
+.member a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .promo{margin-top:12px;text-align:center}
 .promolink{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 8px}
 .promolink:hover{color:#fff}
@@ -618,6 +620,7 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
               <input id="promoIn" type="text" placeholder="Enter code" aria-label="Discount code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="32">
             </div>
           </div>
+          <p class="member" data-signin>Already a member? <a href="/login">Sign in</a></p>
           <div class="err" id="payErr" role="alert"></div>
           <p class="secure" id="secure">Secure checkout by Paddle. Taxes included where they apply. By subscribing you agree to our <a href="terms.html">Terms</a> and <a href="refunds.html">Refund policy</a>, including a 14-day refund.</p>
         </div>

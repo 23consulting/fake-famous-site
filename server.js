@@ -308,6 +308,34 @@ async function planFor(email, knownCust) {
   return cust ? { plan: 'pro', cust } : { plan: 'free', cust: null };
 }
 
+
+// Plan details for the app's plan bar: monthly or yearly, next renewal, or the date a cancelled plan ends.
+const subCache = new Map(); // customer id -> { at, v }
+async function subInfo(cust) {
+  if (!cust) return null;
+  if (cust === 'allow') return { special: true };
+  const hit = subCache.get(cust);
+  if (hit && Date.now() - hit.at < 10 * 60e3) return hit.v;
+  let v = null;
+  try {
+    const d = await paddle(`/subscriptions?customer_id=${encodeURIComponent(cust)}&status=${OK_STATUSES.join(',')}&per_page=5`);
+    const sub = (d.data || [])[0];
+    if (sub) {
+      const cyc = sub.items && sub.items[0] && sub.items[0].price && sub.items[0].price.billing_cycle;
+      const sc = sub.scheduled_change;
+      v = {
+        interval: cyc && (cyc.interval === 'year' ? 'year' : cyc.interval === 'month' ? 'month' : null),
+        next: sub.next_billed_at || null,
+        endsOn: sc && sc.action === 'cancel' ? sc.effective_at : null,
+        status: sub.status,
+      };
+    }
+  } catch (e) { console.error('Paddle plan details failed:', e.message); return null; }
+  subCache.set(cust, { at: Date.now(), v });
+  if (subCache.size > 500) subCache.delete(subCache.keys().next().value);
+  return v;
+}
+
 /* ---------------- sign-in ---------------- */
 const codes = new Map(); // email -> { hash, exp, tries, plan, cust }
 setInterval(() => { const now = Date.now(); for (const [k, v] of codes) if (now > v.exp) codes.delete(k); }, 60e3).unref();
@@ -416,6 +444,7 @@ async function apiMe(req, res, url, ip) {
   if (!acc.ok) return json(res, 401, { error: 'signed_out' });
   const out = { email: acc.sess.e, plan: acc.plan };
   if (acc.plan === 'free') Object.assign(out, await freeUsage(acc.sess), { limit: FREE.streamsPerDay, seconds: FREE.seconds });
+  else out.billing = await subInfo(acc.sess.c);
   json(res, 200, out, acc.cookie ? { 'Set-Cookie': acc.cookie } : null);
 }
 

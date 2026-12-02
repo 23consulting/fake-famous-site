@@ -434,6 +434,9 @@ svg{display:block}
 #planBar b{color:#fff}
 #planBar span{color:var(--ink-dim)}
 #planBar button{flex:none;background:linear-gradient(95deg,#f0284a,#ff8a12);color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:8px 14px}
+#planBar.pro{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+#planBar.pro .pill{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.08em;color:#fff;background:linear-gradient(95deg,#f0284a,#ff8a12);border-radius:999px;padding:2px 8px;margin-right:6px;vertical-align:1px}
+#planBar .ghost{flex:none;background:transparent;color:var(--ink-dim);font-weight:700;font-size:.78rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 12px;text-decoration:none}
 .chip.prolock{opacity:.5}
 .chip.prolock::after{content:" 🔒";font-size:.75em}
 .prorow{position:relative;cursor:pointer}
@@ -2336,10 +2339,31 @@ function showUpsell(k){
 }
 $("upLater").addEventListener("click",function(){$("upsell").classList.remove("on")});
 $("upsell").addEventListener("click",function(e){if(e.target===this)this.classList.remove("on")});
+var BILLING=null;
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
 function paintPlan(){
   var b=$("planBar");
-  if(!FREE){b.classList.add("hide");return}
-  b.classList.remove("hide");b.innerHTML="";
+  if(!FREE){
+    b.classList.remove("hide");b.classList.add("pro");b.innerHTML="";
+    var pt=document.createElement("div");pt.className="t";
+    var pill=document.createElement("span");pill.className="pill";pill.textContent="PRO";pt.appendChild(pill);
+    var pb=document.createElement("b");
+    var iv=BILLING&&BILLING.interval;
+    pb.textContent=BILLING&&BILLING.special?"Pro plan":iv==="year"?"Pro · Yearly":iv==="month"?"Pro · Monthly":"Pro plan";
+    pt.appendChild(pb);
+    var info="";
+    if(BILLING&&BILLING.endsOn)info="Cancelled · Pro ends "+fmtDate(BILLING.endsOn);
+    else if(BILLING&&BILLING.next)info="Renews "+fmtDate(BILLING.next);
+    if(PLAN.email)info=(info?info+" · ":"")+PLAN.email;
+    if(info){var ps=document.createElement("span");ps.textContent=" · "+info;pt.appendChild(ps)}
+    b.appendChild(pt);
+    if(!(BILLING&&BILLING.special)){
+      var m=document.createElement("a");m.className="ghost";m.href="https://paddle.net";m.target="_blank";m.rel="noopener";m.textContent="Manage";b.appendChild(m);
+    }
+    var o=document.createElement("a");o.className="ghost";o.href="/logout";o.textContent="Sign out";b.appendChild(o);
+    return;
+  }
+  b.classList.remove("hide","pro");b.innerHTML="";
   var t=document.createElement("div");t.className="t";
   var bb=document.createElement("b");bb.textContent="Free plan";t.appendChild(bb);
   var sp=document.createElement("span");
@@ -2372,6 +2396,7 @@ function syncPlan(force){
       }
       try{sessionStorage.removeItem("ff_reload")}catch(e){}
       if(FREE){PLAN.left=d.left;PLAN.limit=d.limit||PLAN.limit;paintPlan()}
+      else{BILLING=d.billing||null;paintPlan()}
       return d;
     }).catch(function(){return null});
 }

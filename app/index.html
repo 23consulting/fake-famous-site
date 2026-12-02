@@ -265,7 +265,7 @@ svg{display:block}
 #camfail .row2{display:flex;flex-wrap:wrap;justify-content:center}
 
 .verified{width:15px;height:15px;flex:none}
-#simTag{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);z-index:60;font:700 10px/1 system-ui,sans-serif;letter-spacing:.16em;color:rgba(255,255,255,.55);background:rgba(0,0,0,.28);padding:4px 8px;border-radius:6px;pointer-events:none}
+#simTag{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);z-index:60;font:700 10px/1 system-ui,sans-serif;letter-spacing:.16em;color:rgba(255,255,255,.38);background:rgba(0,0,0,.12);padding:4px 8px;border-radius:6px;pointer-events:none}
 #donAmt{font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 #donAmt.bump{animation:bump .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.16);color:#ffe27a}100%{transform:scale(1)}}
@@ -305,9 +305,12 @@ svg{display:block}
 #takeover .what{font-size:.86rem;color:var(--ink-dim);margin-top:.15rem}
 #takeover .amt{display:inline-block;margin-top:.55rem;background:var(--coin);color:#3b2b00;font-weight:800;font-size:.85rem;padding:.28rem .8rem;border-radius:999px}
 
-#recdot{position:absolute;top:calc(var(--safe-t) + 96px);right:12px;z-index:7;display:none;align-items:center;gap:6px;
+#recdot{position:absolute;top:calc(var(--safe-t) + 54px);right:8px;z-index:7;display:none;align-items:center;gap:6px;
   background:rgba(0,0,0,.5);border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:700}
 #recdot.on{display:flex}
+/* Classic layout: REC sits in the button column, centred on the icons, just under the close button */
+#live.lay-ig #recdot{top:calc(var(--safe-t) + 41px);right:11px;transform:translateX(calc(50% - 18px));padding:3px 8px;font-size:.66rem;gap:5px;line-height:1.2}
+#live.lay-ig #recdot i{width:7px;height:7px}
 #recdot i{width:8px;height:8px;border-radius:50%;background:var(--live);animation:blink 1.3s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
 

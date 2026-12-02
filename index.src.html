@@ -309,6 +309,13 @@ textarea::placeholder{color:var(--dim)}
 .steps em{font-style:normal;color:var(--text);font-weight:700}
 .fineprint{margin-top:auto;padding-top:20px;font-size:13px;color:var(--dim);line-height:1.5}
 dialog .sum + .sum{margin-top:8px}
+.promo{margin-top:12px;text-align:center}
+.promolink{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 8px}
+.promolink:hover{color:#fff}
+.promorow{margin-top:8px}
+.promorow input{width:100%;box-sizing:border-box;background:#0d0d0f;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.promorow input:focus{outline:2px solid var(--red);outline-offset:1px}
+.promorow input::placeholder{text-transform:none;letter-spacing:0;color:var(--dim)}
 .secure{margin-top:14px;font-size:13px;color:var(--dim);text-align:center}
 .err{margin-top:12px;font-size:14px;color:#ff8a9b;min-height:20px}
 
@@ -605,6 +612,12 @@ dialog .row2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
             <li>Saved presets</li>
           </ul>
           <button class="btn grad" id="proBtn" type="button">Get Pro</button>
+          <div class="promo" id="promo">
+            <button class="promolink" id="promoLink" type="button" aria-expanded="false" aria-controls="promoRow">Have a discount code?</button>
+            <div class="promorow" id="promoRow" hidden>
+              <input id="promoIn" type="text" placeholder="Enter code" aria-label="Discount code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="32">
+            </div>
+          </div>
           <div class="err" id="payErr" role="alert"></div>
           <p class="secure" id="secure">Secure checkout by Paddle. Taxes included where they apply. By subscribing you agree to our <a href="terms.html">Terms</a> and <a href="refunds.html">Refund policy</a>, including a 14-day refund.</p>
         </div>
@@ -1059,6 +1072,17 @@ function localisePrices() {
       .catch(() => {});
   });
 }
+const promoCode = () => ($('#promoIn').value || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+$('#promoLink').addEventListener('click', () => {
+  const row = $('#promoRow'), open = row.hidden;
+  row.hidden = !open;
+  $('#promoLink').setAttribute('aria-expanded', String(open));
+  if (open) $('#promoIn').focus();
+});
+{ // a link like fakefamous.online/?discount=CODE opens the box with the code filled in
+  const c = (new URLSearchParams(location.search).get('discount') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+  if (c) { $('#promoIn').value = c; $('#promoRow').hidden = false; $('#promoLink').setAttribute('aria-expanded', 'true'); }
+}
 function startCheckout() {
   err.textContent = '';
   const p = CONFIG.plans[state.plan];
@@ -1072,7 +1096,8 @@ function startCheckout() {
   Paddle.Checkout.open({
     items: [{ priceId, quantity: 1 }],
     ...(me && me.email ? { customer: { email: me.email } } : {}),
-    settings: { displayMode: 'overlay', theme: 'dark', locale: 'en' },
+    ...(promoCode() ? { discountCode: promoCode() } : {}),
+    settings: { displayMode: 'overlay', theme: 'dark', locale: 'en', showAddDiscounts: true },
     customData: { plan: state.plan, lang: state.lang, ref }
   });
 }
@@ -1092,7 +1117,7 @@ fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
       $$('[data-signin]').forEach(a => { a.hidden = true; });
       if (d.plan === 'pro') $$('[data-pro-hide]').forEach(a => { a.hidden = true; });
     }
-    if (d && d.plan === 'pro') { $('#proBtn').textContent = 'Open the app'; $('#secure').textContent = 'You already have Pro on ' + d.email + '.'; }
+    if (d && d.plan === 'pro') { $('#promo').hidden = true; $('#proBtn').textContent = 'Open the app'; $('#secure').textContent = 'You already have Pro on ' + d.email + '.'; }
     if (d && d.plan === 'free' && params.get('upgrade')) $('#secure').prepend('Checking out as ' + d.email + '. ');
   })
   .catch(() => {});

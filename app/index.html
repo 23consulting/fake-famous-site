@@ -437,6 +437,8 @@ svg{display:block}
 #planBar b{color:#fff}
 #planBar span{color:var(--ink-dim)}
 #planBar button{flex:none;background:linear-gradient(95deg,#f0284a,#ff8a12);color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:8px 14px}
+#planBar .who{display:block;margin-top:3px;font-size:.72rem;color:var(--ink-dim);line-height:1.35;word-break:break-all}
+#planBar .who a{color:#fff;font-weight:700;text-decoration:underline}
 #planBar.pro{text-align:left;flex-direction:column;align-items:stretch;gap:3px;padding:10px 12px 10px 14px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
 #planBar .top{display:flex;align-items:center;gap:8px;min-width:0}
 #planBar .top .nm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:.92rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2375,6 +2377,7 @@ function paintPlan(){
   var sp=document.createElement("span");
   sp.textContent=" · "+(PLAN.left==null?PLAN.limit+" streams a day":(PLAN.left+" of "+PLAN.limit+" streams left today"))+" · "+(PLAN.seconds||60)+"s each, watermarked";
   t.appendChild(sp);
+  if(PLAN.email){var se=document.createElement("div");se.className="who";se.appendChild(document.createTextNode("Signed in as "+PLAN.email+". Paid with a different email? "));var sw=document.createElement("a");sw.href="/logout";sw.textContent="Switch account";se.appendChild(sw);t.appendChild(se)}
   var btn=document.createElement("button");btn.type="button";btn.textContent="Get Pro";btn.onclick=goPro;
   b.appendChild(t);b.appendChild(btn);
 }

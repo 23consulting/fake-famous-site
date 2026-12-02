@@ -65,6 +65,12 @@ button:disabled{opacity:.55;cursor:default}
   var $=function(id){return document.getElementById(id)};
     var saved='';try{saved=localStorage.getItem('ff_email')||''}catch(e){}
   $('email').value=q.get('email')||saved;
+  if(q.get('member')){
+    var h=document.querySelector('#stepEmail h1');if(h)h.textContent='Member sign in';
+    $('intro').textContent='Enter the email you paid with and we will send you a 6-digit code. Pro unlocks automatically for that email.';
+    var ft=document.querySelector('.foot');if(ft)ft.hidden=true;
+    if(!q.get('email')){$('email').value='';}
+  }
 
   function post(url,body){
     return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'})
